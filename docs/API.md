@@ -12,6 +12,7 @@ application code should import the package's typed core instead.
 | `tcgplayer` | Product resolution and condition-price parsing/fetching. |
 | `service` | `lookup_cards(criteria, client)` and independently callable `build_report(card, client)`. |
 | `presentation` | Pure report/candidate JSON and text projections. |
+| `cli_presentation` | Click-only grouped/color terminal display, imported only by the CLI. |
 | `http` | Injectable HTTP transport, timeouts and provider failure conversion. |
 
 `CardSet.printed_total` is the denominator physically printed on the card;

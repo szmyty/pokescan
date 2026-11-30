@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import click
 
+from .cli_presentation import print_price_summary
 from .config import ApiSettings
 from .errors import PokeScanError
 from .models import SearchCriteria
@@ -12,7 +13,6 @@ from .presentation import (
     candidates_json,
     candidates_summary,
     human_summary,
-    price_summary,
     report_json,
 )
 from .service import build_report, lookup_cards
@@ -66,6 +66,6 @@ def main(
             click.echo(human_summary(report))
             click.echo("\nFinal JSON\n" + report_json(report))
         else:
-            click.echo(price_summary(report))
+            print_price_summary(report)
     except PokeScanError as error:
         raise click.ClickException(str(error)) from error

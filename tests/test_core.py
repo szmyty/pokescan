@@ -310,6 +310,55 @@ class CliTests(unittest.TestCase):
         self.assertTrue(json.loads(result.stdout)["ambiguous"])
         self.assertEqual(len(json.loads(result.stdout)["candidates"]), 2)
 
+    def test_compact_output_preserves_grouping_and_color_thresholds(self):
+        payload = history_payload()
+        payload["result"] = []
+        for label, price in (
+            ("Near Mint", 25),
+            ("Lightly Played", 10),
+            ("Damaged", 2.5),
+        ):
+            row = history_payload()["result"][0]
+            row["condition"] = label
+            row["buckets"][0]["marketPrice"] = price
+            payload["result"].append(row)
+        replies = [
+            response({"data": [card_payload()]}),
+            response(url="https://www.tcgplayer.com/product/123/synthetic"),
+            response(payload),
+        ]
+        with patch("requests.Session.get", side_effect=replies):
+            result = self.runner.invoke(
+                main,
+                ["--name", "Sabrina's Haunter"],
+                env={"POKEMON_TCG_API_KEY": "synthetic-key"},
+                color=True,
+            )
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertIn("\x1b[36m\x1b[1mSabrina's Haunter", result.stdout)
+        self.assertEqual(result.stdout.count("\x1b[35m\x1b[1mNormal"), 1)
+        self.assertIn("\x1b[32m\x1b[1m$25.00", result.stdout)
+        self.assertIn("\x1b[33m\x1b[1m$10.00", result.stdout)
+        self.assertIn("\x1b[31m\x1b[1m$2.50", result.stdout)
+
+    def test_json_stays_undecorated_with_color_and_diagnostics_enabled(self):
+        replies = [
+            response({"data": [card_payload()]}),
+            response(url="https://www.tcgplayer.com/product/123/synthetic"),
+            response(history_payload()),
+        ]
+        with patch("requests.Session.get", side_effect=replies):
+            result = self.runner.invoke(
+                main,
+                ["--name", "Sabrina's Haunter", "--json-only", "--verbose"],
+                env={"POKEMON_TCG_API_KEY": "synthetic-key"},
+                color=True,
+            )
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(json.loads(result.stdout)["pokemon_tcg_id"], "gym2-58")
+        self.assertNotIn("\x1b", result.stdout)
+        self.assertIn("[debug]", result.stderr)
+
     def test_domain_failures_are_clean_cli_errors(self):
         with patch(
             "requests.Session.get",
