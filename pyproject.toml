@@ -9,3 +9,13 @@ dependencies = [
     "lxml>=6.1.1",
     "requests>=2.34.2",
 ]
+
+[project.scripts]
+pokescan = "pokescan.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["pokescan"]
