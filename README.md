@@ -16,6 +16,8 @@ package. Tests use synthetic HTTP responses and need no key or provider access.
 ```sh
 uv run pokescan --name "Sabrina's Haunter" --number 58 --set-total 132
 uv run pokescan --name "Sabrina's Haunter" --number 58 --set-total 132 --json-only
+uv run pokescan --name Slowbro --number 20 --set-total 122 --set-name BREAKpoint
+uv run pokescan --name Houndoom --number 8 --set-total 64 --year 2001
 ```
 
 `uv run python pokescan.py ...` remains a compatibility entry point;
@@ -31,9 +33,36 @@ printed numbers are represented as strings.
 A unique match follows the existing lookup → product redirect → condition-price
 workflow and keeps the original JSON report field names. Ambiguous searches
 return all matching printings as data, with exit status zero; the CLI lists them
-or returns a JSON `candidates` result rather than aborting. Refine the number or
-printed total to select a printing. Each candidate can also be passed to
-`build_report` independently by a library client.
+or returns a JSON `candidates` result rather than aborting. Choose `--card-id ID`
+from that result to price one printing, or `--all-matches` to price each
+independently. A failure for one printing preserves the other reports, records
+that card's error and returns a nonzero exit status.
+
+```sh
+uv run pokescan --name Houndoom --number 8 --set-total 64 --json-only
+uv run pokescan --name Houndoom --number 8 --set-total 64 --card-id neo3-8 --json-only
+uv run pokescan --name Houndoom --number 8 --set-total 64 --all-matches --json-only
+```
+
+Matching normalizes case, accents, punctuation, spaces and zero-padded numeric
+runs, including promo/subset identifiers such as `SM210` and `TG01`. Gender
+signs and stars remain significant: `Nidoran♀` never becomes `Nidoran♂`, and
+`Crobat ★` does not become `Crobat`. A quoted search plus a broader safe name
+token retrieves candidate records; all returned pages are exhausted and card IDs
+are deduplicated before local matching. Search syntax, page bounds and changing
+or inconsistent pagination produce clean errors instead of partial success.
+
+Optional `--set-name`, `--year`, `--rarity` and `--set-symbol` hints can exclude
+known mismatches. `--set-symbol` specifically means an **exact provider set-symbol
+image URL**, not recognition of a physical symbol or a set-name/code alias.
+Unknown optional metadata stays a lower-ranked, explicitly unverified candidate;
+a higher rank never silently chooses a card. An unknown printed denominator
+cannot satisfy `--set-total` by substituting API `total`.
+
+Match results explain accepted and rejected criteria. Zero matches return an
+actionable error and up to five nearby retrieved printings; `--json-only` also
+emits a structured empty result with `nearby` reasons. `--verbose` writes all
+retrieved-candidate diagnostics to stderr. See [matching and pricing outcomes](docs/MATCHING.md).
 
 ## Reusable core
 
@@ -67,6 +96,7 @@ uv run --locked python -m unittest discover -s tests -v
 ```
 
 No test contacts the card or pricing services. The tests cover the full CLI
-pipeline through injected responses, import independence, ambiguity, JSON
-compatibility, missing/zero prices and typed provider failures. Live provider
-compatibility and current prices require a separately authorized lookup.
+pipeline through injected responses, import independence, Unicode/promo matching,
+hints and uncertainty, complete pagination, ambiguity and independent partial
+pricing, JSON compatibility, missing/zero prices and typed provider failures.
+Live provider compatibility and current prices require a separately authorized lookup.
