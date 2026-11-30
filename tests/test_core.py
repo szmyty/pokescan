@@ -268,6 +268,7 @@ class CliTests(unittest.TestCase):
     def test_existing_lookup_to_condition_price_pipeline_offline(self):
         replies = [
             response({"data": [card_payload()]}),
+            response({"data": [card_payload()]}),
             response(url="https://www.tcgplayer.com/product/123/synthetic"),
             response(history_payload()),
         ]
@@ -286,7 +287,7 @@ class CliTests(unittest.TestCase):
                 env={"POKEMON_TCG_API_KEY": "synthetic-key"},
             )
         self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(get.call_count, 3)
+        self.assertEqual(get.call_count, 4)
         data = json.loads(result.stdout)
         self.assertEqual(data["pokemon_tcg_id"], "gym2-58")
         self.assertEqual(data["tcgplayer_product_id"], 123)
@@ -306,7 +307,7 @@ class CliTests(unittest.TestCase):
                 env={"POKEMON_TCG_API_KEY": "synthetic-key"},
             )
         self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(get.call_count, 1)
+        self.assertEqual(get.call_count, 2)
         self.assertTrue(json.loads(result.stdout)["ambiguous"])
         self.assertEqual(len(json.loads(result.stdout)["candidates"]), 2)
 
@@ -323,6 +324,7 @@ class CliTests(unittest.TestCase):
             row["buckets"][0]["marketPrice"] = price
             payload["result"].append(row)
         replies = [
+            response({"data": [card_payload()]}),
             response({"data": [card_payload()]}),
             response(url="https://www.tcgplayer.com/product/123/synthetic"),
             response(payload),
@@ -343,6 +345,7 @@ class CliTests(unittest.TestCase):
 
     def test_json_stays_undecorated_with_color_and_diagnostics_enabled(self):
         replies = [
+            response({"data": [card_payload()]}),
             response({"data": [card_payload()]}),
             response(url="https://www.tcgplayer.com/product/123/synthetic"),
             response(history_payload()),

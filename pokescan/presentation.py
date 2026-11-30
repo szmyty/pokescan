@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from .models import MatchResult, PokemonCardPriceReport
+from .models import Card, MatchResult, PokemonCardPriceReport, PricingBatch
 
 
 def report_json(report: PokemonCardPriceReport) -> str:
@@ -17,17 +17,17 @@ def candidates_json(result: MatchResult) -> str:
             "ambiguous": result.ambiguous,
             "candidates": [
                 {
-                    "pokemon_tcg_id": item.card.id,
-                    "name": item.card.name,
-                    "number": item.card.number,
-                    "printed_total": item.card.set.printed_total,
-                    "total": item.card.set.total,
-                    "set_name": item.card.set.name,
+                    **_candidate_fields(item.card),
                     "reasons": list(item.reasons),
+                    "score": item.score,
                 }
                 for item in result.candidates
             ],
             "diagnostics": list(result.diagnostics),
+            "nearby": [
+                {**_candidate_fields(item.card), "reasons": list(item.reasons)}
+                for item in result.rejected[:5]
+            ],
         },
         indent=2,
         sort_keys=True,
@@ -35,14 +35,64 @@ def candidates_json(result: MatchResult) -> str:
 
 
 def candidates_summary(result: MatchResult) -> str:
-    rows = ["Multiple matching printings; refine the card number or printed set total."]
+    rows = [
+        "Multiple matching printings. Use --card-id ID to price one, "
+        "--all-matches to price each, or add set/year hints."
+    ]
     for candidate in result.candidates:
         card = candidate.card
         rows.append(
             f"{card.id}: {card.name} — {card.set.name} "
             f"{card.number}/{card.set.printed_total or '?'}"
         )
+        rows.append("  " + "; ".join(candidate.reasons))
     return "\n".join(rows)
+
+
+def _candidate_fields(card: Card) -> dict:
+    return {
+        "pokemon_tcg_id": card.id,
+        "name": card.name,
+        "number": card.number,
+        "printed_total": card.set.printed_total,
+        "total": card.set.total,
+        "set_id": card.set.id,
+        "set_name": card.set.name,
+        "set_symbol_url": card.set.symbol_url,
+        "release_date": card.set.release_date,
+        "rarity": card.rarity,
+    }
+
+
+def no_matches_summary(result: MatchResult) -> str:
+    rows = [
+        "No matching cards found. Check the full card name, printed number and "
+        "printed denominator; try removing a set/year hint."
+    ]
+    if result.rejected:
+        rows.append("Nearby retrieved printings (not accepted matches):")
+        for item in result.rejected[:5]:
+            card = item.card
+            rows.append(
+                f"  {card.id}: {card.name}, "
+                f"{card.number}/{card.set.printed_total or '?'} "
+                f"in {card.set.name}: {'; '.join(item.reasons)}"
+            )
+    return "\n".join(rows)
+
+
+def pricing_batch_json(batch: PricingBatch) -> str:
+    return json.dumps(
+        {
+            "reports": [report.to_dict() for report in batch.reports],
+            "errors": [
+                {"pokemon_tcg_id": failure.card_id, "message": failure.message}
+                for failure in batch.failures
+            ],
+        },
+        indent=2,
+        sort_keys=True,
+    )
 
 
 def price_summary(report: PokemonCardPriceReport) -> str:

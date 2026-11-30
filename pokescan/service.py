@@ -2,8 +2,19 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
+from .errors import PokeScanError
 from .matching import match_cards
-from .models import Card, MatchResult, PokemonCardPriceReport, SearchCriteria
+from .models import (
+    Card,
+    CardCandidate,
+    MatchResult,
+    PokemonCardPriceReport,
+    PricingBatch,
+    PricingFailure,
+    SearchCriteria,
+)
 from .pokemon_api import PokemonTCGClient
 from .tcgplayer import TCGplayerClient
 
@@ -38,3 +49,17 @@ def build_report(card: Card, client: TCGplayerClient) -> PokemonCardPriceReport:
         },
         condition_prices=condition_prices,
     )
+
+
+def price_candidates(
+    candidates: Iterable[CardCandidate], client: TCGplayerClient
+) -> PricingBatch:
+    """Price every requested printing independently, retaining partial outcomes."""
+    reports = []
+    failures = []
+    for candidate in candidates:
+        try:
+            reports.append(build_report(candidate.card, client))
+        except PokeScanError as error:
+            failures.append(PricingFailure(candidate.card.id, str(error)))
+    return PricingBatch(tuple(reports), tuple(failures))
