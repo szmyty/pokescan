@@ -5,12 +5,12 @@ application code should import the package's typed core instead.
 
 | Module | Responsibility |
 | --- | --- |
-| `models` | `Card`, `CardSet`, `CardVariant`, `CardCondition`, `SearchCriteria`, `CardCandidate`, `MatchResult`, `ConditionPrice`, `PokemonCardPriceReport`. |
+| `models` | `Card`, `CardSet`, `CardVariant`, `CardCondition`, `SearchCriteria`, `CardCandidate`, `CardRejection`, `MatchResult`, `ConditionPrice`, `PokemonCardPriceReport`, `PricingBatch`, `PricingFailure`. |
 | `config` | Explicit `ApiSettings`, including environment loading and credential-free representations. |
 | `pokemon_api` | Card search and `card_from_api` provider normalization. |
 | `matching` | Pure `match_cards(cards, criteria) -> MatchResult`. |
 | `tcgplayer` | Product resolution and condition-price parsing/fetching. |
-| `service` | `lookup_cards(criteria, client)` and independently callable `build_report(card, client)`. |
+| `service` | `lookup_cards(criteria, client)`, independently callable `build_report(card, client)`, and `price_candidates(candidates, client)` retaining per-card outcomes. |
 | `presentation` | Pure report/candidate JSON and text projections. |
 | `cli_presentation` | Click-only grouped/color terminal display, imported only by the CLI. |
 | `http` | Injectable HTTP transport, timeouts and provider failure conversion. |
@@ -21,6 +21,13 @@ Missing provider counts remain `None`. Candidates retain their card identity,
 set metadata and match reasons. Multiple legitimate candidates are an ordinary
 `MatchResult`, with `ambiguous=True`, rather than an exception. Building a report
 for one candidate has no dependency on the other candidates.
+
+Optional `SearchCriteria` fields are `set_name`, `set_symbol` (exact provider
+symbol-image URL), `year` and `rarity`. Confirmed hints rank candidates; missing
+optional metadata remains unverified and never silently resolves ambiguity.
+`MatchResult.rejected` retains why other retrieved printings were excluded.
+`price_candidates` returns `PricingBatch` with independently retained reports
+and `PricingFailure` records. See [matching outcomes](MATCHING.md).
 
 `PokemonCardPriceReport.to_dict()` preserves the prototype's JSON field names.
 Providers can omit prices and product links: absence remains explicit and does
