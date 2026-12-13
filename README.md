@@ -92,10 +92,15 @@ provider labels remain intact. See [the package interfaces](docs/API.md).
 Run the offline tests after installing the locked dependencies:
 
 ```sh
-uv run --locked python -m unittest discover -s tests -v
+uv sync --locked
+uv run --locked pytest --cov=pokescan --cov-fail-under=90
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked mypy pokescan
+uv build --no-build-isolation
 ```
 
-No test contacts the card or pricing services. The tests cover the full CLI
+CI runs the same checks on pushes and pull requests. The provider fixtures are synthetic. No test contacts the card or pricing services. The tests cover the full CLI
 pipeline through injected responses, import independence, Unicode/promo matching,
 hints and uncertainty, complete pagination, ambiguity and independent partial
 pricing, JSON compatibility, missing/zero prices and typed provider failures.

@@ -1,0 +1,19 @@
+{
+  "result": [
+    {
+      "variant": "Normal",
+      "condition": "Near Mint",
+      "skuId": 456,
+      "buckets": [
+        {
+          "marketPrice": "2.50",
+          "lowSalePrice": "0",
+          "highSalePrice": "3.00",
+          "quantitySold": "4",
+          "transactionCount": 3,
+          "bucketStartDate": "2026-01-01"
+        }
+      ]
+    }
+  ]
+}

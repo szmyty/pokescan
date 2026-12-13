@@ -79,8 +79,8 @@ def main(
             logger(message)
         for item in result.candidates:
             logger(f"Accepted {item.card.id}: {'; '.join(item.reasons)}")
-        for item in result.rejected:
-            logger(f"Rejected {item.card.id}: {'; '.join(item.reasons)}")
+        for rejection in result.rejected:
+            logger(f"Rejected {rejection.card.id}: {'; '.join(rejection.reasons)}")
         if not result.candidates:
             if json_only:
                 click.echo(candidates_json(result))
