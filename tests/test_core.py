@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import requests
@@ -30,47 +31,16 @@ from pokescan.presentation import price_summary
 from pokescan.tcgplayer import TCGplayerClient, condition_prices_from_api
 
 
+FIXTURES = Path(__file__).with_name("fixtures")
+
+
 def card_payload() -> dict:
     """Synthetic pricing data for a known physical card identification example."""
-    return {
-        "id": "gym2-58",
-        "name": "Sabrina's Haunter",
-        "number": "58",
-        "rarity": "Uncommon",
-        "set": {
-            "id": "gym2",
-            "name": "Gym Challenge",
-            "printedTotal": 132,
-            "total": 133,
-            "releaseDate": "2000/10/16",
-        },
-        "tcgplayer": {
-            "url": "https://www.tcgplayer.com/redirect/synthetic",
-            "prices": {"normal": {"market": 2.5}},
-        },
-    }
+    return json.loads((FIXTURES / "pokemon-card.json").read_text(encoding="utf-8"))
 
 
 def history_payload() -> dict:
-    return {
-        "result": [
-            {
-                "variant": "Normal",
-                "condition": "Near Mint",
-                "skuId": 456,
-                "buckets": [
-                    {
-                        "marketPrice": "2.50",
-                        "lowSalePrice": "0",
-                        "highSalePrice": "3.00",
-                        "quantitySold": "4",
-                        "transactionCount": 3,
-                        "bucketStartDate": "2026-01-01",
-                    }
-                ],
-            }
-        ]
-    }
+    return json.loads((FIXTURES / "tcgplayer-history.json").read_text(encoding="utf-8"))
 
 
 def response(payload=None, status=200, url="https://example.test/"):

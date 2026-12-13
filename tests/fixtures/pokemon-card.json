@@ -1,0 +1,21 @@
+{
+  "id": "gym2-58",
+  "name": "Sabrina's Haunter",
+  "number": "58",
+  "rarity": "Uncommon",
+  "set": {
+    "id": "gym2",
+    "name": "Gym Challenge",
+    "printedTotal": 132,
+    "total": 133,
+    "releaseDate": "2000/10/16"
+  },
+  "tcgplayer": {
+    "url": "https://www.tcgplayer.com/redirect/synthetic",
+    "prices": {
+      "normal": {
+        "market": 2.5
+      }
+    }
+  }
+}

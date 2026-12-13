@@ -102,7 +102,7 @@ class PokemonTCGClient:
         Every accepted query is exhausted. Bounds or inconsistent pagination fail
         explicitly rather than silently claiming that a truncated list is complete.
         """
-        cards = {}
+        cards: dict[str, Card] = {}
         successful_queries = 0
         for query in search_queries(name):
             self.log(f"Trying card query: {query}")
@@ -201,7 +201,7 @@ def _quoted_name(value: str) -> str:
 def search_queries(name: str) -> tuple[str, ...]:
     """Escape user text and add a safe broad token for punctuation variations."""
     canonical = unicodedata.normalize("NFKC", name).translate(
-        str.maketrans({"’": "'", "‘": "'", "ʼ": "'"})
+        str.maketrans("’‘ʼ", "'''")
     )
     canonical = " ".join(canonical.split())
     tokens = re.findall(r"[^\W_]+", canonical, flags=re.UNICODE)

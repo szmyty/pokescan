@@ -18,7 +18,7 @@ def normalize_name(value: str) -> str:
     Nidoran♂, and a star printing is not silently folded into an ordinary name.
     """
     value = unicodedata.normalize("NFKD", value).casefold()
-    value = value.translate(str.maketrans({"ʼ": None}))
+    value = value.translate(str.maketrans("", "", "ʼ"))
     return "".join(
         character
         for character in value

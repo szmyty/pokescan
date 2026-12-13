@@ -56,6 +56,7 @@ def condition_prices_from_api(payload: Any) -> list[ConditionPrice]:
         if bucket_date is not None and not isinstance(bucket_date, str):
             raise ParsingError("TCGplayer returned an invalid price-history date.")
         label = str(row.get("condition") or "Unknown")
+        condition: CardCondition | str
         try:
             condition = CardCondition(label)
         except ValueError:
